@@ -1,4 +1,4 @@
-#include "PluginEditor.h"
+﻿#include "PluginEditor.h"
 
 using namespace VelvetColours;
 
@@ -184,8 +184,11 @@ VelvetLimiterAudioProcessorEditor::VelvetLimiterAudioProcessorEditor (VelvetLimi
 
     for (int i = 0; i < VelvetLimiterPresets::numPresets; ++i)
         presetBox.addItem (VelvetLimiterPresets::presets[i].name, i + 1);
-    presetBox.addItem ("— Modificado —", 100);
+    
+    // Texto limpio corregido para evitar problemas de codificación en Windows
+    presetBox.addItem ("- Modificado -", 100);
     presetBox.setItemEnabled (100, false);
+    
     presetBox.onChange = [this]
     {
         const int id = presetBox.getSelectedId();
