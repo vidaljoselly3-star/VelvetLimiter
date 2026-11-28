@@ -1,0 +1,32 @@
+name: Build VelvetLimiter VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package VST3
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $bundle = Get-ChildItem -Path build -Recurse -Directory -Filter *.vst3 |
+                    Sort-Object { $_.FullName.Length } | Select-Object -First 1
+          Copy-Item $bundle.FullName -Destination dist -Recurse
+          Compress-Archive -Path dist/* -DestinationPath VelvetLimiter-VST3-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VelvetLimiter-VST3-Windows
+          path: VelvetLimiter-VST3-Windows.zip
